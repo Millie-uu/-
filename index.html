@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三年级语文生字消消乐 - 人教版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', '幼圆', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e6f2ff 0%, #d1e7ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #2c3e50;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #2980b9;
+            font-size: 3.2rem;
+            margin-bottom: 8px;
+            text-shadow: 3px 3px 0 rgba(41, 128, 185, 0.15);
+            letter-spacing: 1px;
+            position: relative;
+            display: inline-block;
+            padding: 0 20px;
+        }
+        
+        h1::before, h1::after {
+            content: "✏️";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+        }
+        
+        h1::before {
+            left: -10px;
+        }
+        
+        h1::after {
+            right: -10px;
+        }
+        
+        .subtitle {
+            color: #3498db;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .grade-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(231, 76, 60, 0.2);
+        }
+        
+        .difficulty-selector {
+            margin: 15px 0 25px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .difficulty-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .difficulty-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        .difficulty-btn.active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        #easy-btn {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        #medium-btn {
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            color: white;
+        }
+        
+        #hard-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 18px 35px;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.15);
+            border: 3px solid #aed6f1;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        
+        .info-item i {
+            font-size: 1.6rem;
+        }
+        
+        .time-icon { color: #e74c3c; }
+        .score-icon { color: #f39c12; }
+        .matches-icon { color: #27ae60; }
+        .attempts-icon { color: #8e44ad; }
+        
+        .game-container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(41, 128, 185, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+            border: 5px solid #d6eaf8;
+        }
+        
+        .game-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #f1c40f, #e74c3c);
+            z-index: 1;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 25px;
+            justify-items: center;
+            align-items: center;
+            margin: 30px auto;
+            width: 100%;
+            max-width: 900px;
+            min-height: 450px;
+        }
+        
+        /* 3D泡泡样式 - 儿童友好设计 */
+        .bubble {
+            width: 130px;
+            height: 130px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            font-size: 2.8rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 
+                inset 0 -10px 15px rgba(0,0,0,0.1),
+                inset 0 10px 15px rgba(255,255,255,0.7),
+                0 15px 25px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            padding: 10px;
+            user-select: none;
+        }
+        
+        /* 泡泡高光效果 - 增强3D感 */
+        .bubble::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 15%;
+            width: 25%;
+            height: 25%;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        /* 泡泡反射光效果 */
+        .bubble::after {
+            content: '';
+            position: absolute;
+            bottom: 15%;
+            right: 15%;
+            width: 15%;
+            height: 15%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+        
+        .bubble:hover {
+            transform: translateY(-12px) scale(1.08);
+            box-shadow: 
+                inset 0 -10px 15px rgba(0,0,0,0.1),
+                inset 0 10px 15px rgba(255,255,255,0.7),
+                0 20px 30px rgba(0,0,0,0.25);
+        }
+        
+        .bubble.selected {
+            transform: scale(1.12);
+            box-shadow: 
+                inset 0 -10px 15px rgba(0,0,0,0.1),
+                inset 0 10px 15px rgba(255,255,255,0.7),
+                0 0 0 6px rgba(255, 215, 0, 0.9),
+                0 20px 30px rgba(0,0,0,0.25);
+            z-index: 10;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        
+        .bubble.matched {
+            animation: matchAnimation 0.8s forwards;
+        }
+        
+        @keyframes matchAnimation {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.7; }
+            100% { transform: scale(0); opacity: 0; display: none; }
+        }
+        
+        .bubble.wrong {
+            animation: wrongAnimation 0.6s;
+        }
+        
+        @keyframes wrongAnimation {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-12px); }
+            50% { transform: translateX(12px); }
+            75% { transform: translateX(-12px); }
+        }
+        
+        .wrong-mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5.5rem;
+            color: #e74c3c;
+            z-index: 5;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+            animation: fadeInOut 0.8s;
+        }
+        
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+        
+        .character {
+            font-size: 3.6rem;
+            line-height: 1;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+        
+        .pinyin {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 5px;
+            padding: 2px 8px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+        }
+        
+        /* 马卡龙彩虹配色 - 儿童友好 */
+        .color1 { background: linear-gradient(135deg, #FF9AA2, #FFB7B2); } /* 粉 */
+        .color2 { background: linear-gradient(135deg, #FFDAC1, #E2F0CB); } /* 橙绿 */
+        .color3 { background: linear-gradient(135deg, #B5EAD7, #C7CEEA); } /* 青紫 */
+        .color4 { background: linear-gradient(135deg, #FFD6A5, #FDFFB6); } /* 黄 */
+        .color5 { background: linear-gradient(135deg, #A0CED9, #C9E4DE); } /* 蓝绿 */
+        .color6 { background: linear-gradient(135deg, #D8B4FE, #FFC8DD); } /* 紫粉 */
+        .color7 { background: linear-gradient(135deg, #95E1D3, #EAFFD0); } /* 青黄 */
+        .color8 { background: linear-gradient(135deg, #A3BFFA, #7FD1FA); } /* 蓝 */
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            padding: 16px 38px;
+            font-size: 1.4rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .control-btn:hover::before {
+            left: 100%;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 0 rgba(0,0,0,0.1);
+        }
+        
+        #hint-btn {
+            background: linear-gradient(135deg, #FFD166, #FFB347);
+            color: #5a4a42;
+        }
+        
+        #restart-btn {
+            background: linear-gradient(135deg, #06D6A0, #04A777);
+            color: white;
+        }
+        
+        #continue-btn {
+            background: linear-gradient(135deg, #118AB2, #0A6C8F);
+            color: white;
+        }
+        
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            padding: 45px 65px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            z-index: 100;
+            display: none;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 10px solid transparent;
+            border-image: linear-gradient(135deg, #3498db, #2ecc71, #f1c40f, #e74c3c) 1;
+            max-width: 550px;
+            width: 90%;
+        }
+        
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        .message h2 {
+            color: #2980b9;
+            margin-bottom: 25px;
+            font-size: 2.9rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .message h2::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 5px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-radius: 5px;
+        }
+        
+        .message p {
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        
+        .message .time-result {
+            font-size: 2.2rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 25px 0;
+            padding: 15px;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .close-btn {
+            padding: 16px 45px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 0 rgba(41, 128, 185, 0.3);
+        }
+        
+        .close-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #1c5f82);
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 rgba(41, 128, 185, 0.3);
+        }
+        
+        .instructions {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(240, 248, 255, 0.95));
+            padding: 25px;
+            border-radius: 20px;
+            margin-top: 35px;
+            max-width: 1000px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.15);
+            border: 3px solid #d6eaf8;
+            position: relative;
+        }
+        
+        .instructions h3 {
+            color: #2980b9;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .instructions-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .instruction-item {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid #3498db;
+        }
+        
+        .instruction-item h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .instruction-item p {
+            color: #34495e;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+        
+        .footer {
+            margin-top: 35px;
+            text-align: center;
+            color: #4a6fa5;
+            font-size: 1.05rem;
+            padding: 20px;
+            width: 100%;
+            max-width: 1000px;
+            border-top: 2px solid #d6eaf8;
+        }
+        
+        /* 响应式设计 - 多级适配 */
+        @media (max-width: 1100px) {
+            .game-board {
+                grid-template-columns: repeat(5, 1fr);
+                grid-template-rows: repeat(4, 1fr);
+                gap: 22px;
+            }
+            
+            .bubble {
+                width: 125px;
+                height: 125px;
+                font-size: 2.6rem;
+            }
+            
+            .character {
+                font-size: 3.2rem;
+            }
+            
+            h1 {
+                font-size: 2.8rem;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+                grid-template-rows: repeat(5, 1fr);
+                gap: 20px;
+            }
+            
+            .bubble {
+                width: 115px;
+                height: 115px;
+                font-size: 2.4rem;
+            }
+            
+            .character {
+                font-size: 3rem;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .game-controls {
+                gap: 20px;
+            }
+            
+            .control-btn {
+                padding: 14px 30px;
+                font-size: 1.3rem;
+            }
+            
+            .message {
+                padding: 35px 25px;
+            }
+        }
+        
+        @media (max-width: 700px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(6, 1fr);
+                gap: 18px;
+            }
+            
+            .bubble {
+                width: 105px;
+                height: 105px;
+                font-size: 2.2rem;
+            }
+            
+            .character {
+                font-size: 2.7rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-info {
+                padding: 15px 20px;
+                gap: 20px;
+            }
+            
+            .info-item {
+                font-size: 1.1rem;
+            }
+            
+            .difficulty-btn {
+                padding: 8px 20px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .game-board {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(9, 1fr);
+                gap: 15px;
+            }
+            
+            .bubble {
+                width: 95px;
+                height: 95px;
+                font-size: 2rem;
+            }
+            
+            .character {
+                font-size: 2.4rem;
+            }
+            
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 85%;
+                justify-content: center;
+            }
+            
+            .instructions-content {
+                grid-template-columns: 1fr;
+            }
+            
+            body {
+                padding: 10px;
+            }
+            
+            .game-container {
+                padding: 20px 15px;
+            }
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            font-size: 1.8rem;
+            color: #3498db;
+        }
+        
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.5s infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        /* 音效视觉替代 */
+        .sound-effect {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 12px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 50;
+        }
+        
+        .sound-toggle {
+            width: 50px;
+            height: 26px;
+            background: #ddd;
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .sound-toggle.active {
+            background: #2ecc71;
+        }
+        
+        .sound-toggle::before {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        
+        .sound-toggle.active::before {
+            transform: translateX(24px);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-gamepad"></i> 生字消消乐</h1>
+        <p class="subtitle">趣味学习 · 快乐记忆 · 挑战自我</p>
+        <div class="grade-badge">
+            <i class="fas fa-graduation-cap"></i> 三年级人教版语文
+        </div>
+        
+        <div class="difficulty-selector">
+            <button class="difficulty-btn active" id="easy-btn">
+                <i class="fas fa-seedling"></i> 简单 (6对)
+            </button>
+            <button class="difficulty-btn" id="medium-btn">
+                <i class="fas fa-tree"></i> 中等 (9对)
+            </button>
+            <button class="difficulty-btn" id="hard-btn">
+                <i class="fas fa-mountain"></i> 困难 (12对)
+            </button>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <i class="fas fa-clock time-icon"></i>
+                <span>用时: <span id="timer">00:00</span></span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-star score-icon"></i>
+                <span>得分: <span id="score">0</span></span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-check-circle matches-icon"></i>
+                <span>已匹配: <span id="matches">0</span>/<span id="total-pairs">6</span></span>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-redo-alt attempts-icon"></i>
+                <span>尝试: <span id="attempts">0</span></span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-container">
+        <div class="game-board" id="game-board">
+            <!-- 泡泡将通过JavaScript动态生成 -->
+            <div class="loading">
+                游戏加载中<span class="loading-dots"></span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-controls">
+        <button class="control-btn" id="hint-btn">
+            <i class="fas fa-lightbulb"></i> 提示 (-5分)
+        </button>
+        <button class="control-btn" id="restart-btn">
+            <i class="fas fa-redo"></i> 重新开始
+        </button>
+        <button class="control-btn" id="continue-btn">
+            <i class="fas fa-rocket"></i> 继续挑战
+        </button>
+    </div>
+    
+    <div class="instructions">
+        <h3><i class="fas fa-info-circle"></i> 游戏说明 & 学习目标</h3>
+        <div class="instructions-content">
+            <div class="instruction-item">
+                <h4><i class="fas fa-bullseye"></i> 学习目标</h4>
+                <p>1. 巩固三年级上册语文生字认读能力<br>
+                   2. 掌握生字的正确拼音标注<br>
+                   3. 提高观察力、记忆力和反应速度</p>
+            </div>
+            <div class="instruction-item">
+                <h4><i class="fas fa-gamepad"></i> 游戏规则</h4>
+                <p>1. 点击一个泡泡选中它（金色光圈）<br>
+                   2. 再点击另一个泡泡尝试配对<br>
+                   3. 配对成功：泡泡消失，+10分<br>
+                   4. 配对失败：显示红叉，-2分</p>
+            </div>
+            <div class="instruction-item">
+                <h4><i class="fas fa-trophy"></i> 胜利条件</h4>
+                <p>成功匹配所有生字和拼音泡泡！<br>
+                   完成后会显示用时、得分和评价<br>
+                   可以点击"继续挑战"开始新游戏</p>
+            </div>
+            <div class="instruction-item">
+                <h4><i class="fas fa-chalkboard-teacher"></i> 教学建议</h4>
+                <p>1. 初学者从"简单"模式开始<br>
+                   2. 鼓励学生先观察再操作<br>
+                   3. 记录易错字，重点复习<br>
+                   4. 可与同学比赛，增加趣味</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 游戏结束消息 -->
+    <div class="message" id="message">
+        <h2 id="message-title">恭喜挑战成功!</h2>
+        <p id="message-text">你成功匹配了所有生字和拼音！</p>
+        <div class="time-result">用时: <span id="final-time">00:00</span></div>
+        <p>最终得分: <span id="final-score">0</span> 分</p>
+        <p>尝试次数: <span id="final-attempts">0</span> 次</p>
+        <p id="performance-comment">表现非常出色！</p>
+        <button class="close-btn" id="continue-challenge-btn">
+            <i class="fas fa-play-circle"></i> 继续挑战
+        </button>
+    </div>
+    
+    <!-- 音效视觉提示 -->
+    <div class="sound-effect">
+        <i class="fas fa-volume-up"></i>
+        <span>音效</span>
+        <div class="sound-toggle active" id="sound-toggle"></div>
+    </div>
+    
+    <div class="footer">
+        <p><i class="fas fa-book-reader"></i> 三年级语文生字消消乐 | 基于人教版语文教材设计 | 离线学习游戏</p>
+        <p><small>教育目标：巩固生字认读能力，提升学习兴趣，培养观察与记忆能力</small></p>
+    </div>
+
+    <script>
+        // 从附件中提取的完整生字数据（三年级上册）
+        const chineseCharacters = [
+            // 第一单元
+            { character: "线", pinyin: "xiàn", unit: 1, difficulty: 1 },
+            { character: "吊", pinyin: "diào", unit: 1, difficulty: 2 },
+            { character: "扬", pinyin: "yáng", unit: 1, difficulty: 1 },
+            { character: "风", pinyin: "fēng", unit: 1, difficulty: 1 },
+            { character: "墙", pinyin: "qiáng", unit: 1, difficulty: 2 },
+            { character: "晃", pinyin: "huàng", unit: 1, difficulty: 2 },
+            
+            // 第二单元
+            { character: "轰", pinyin: "hōng", unit: 2, difficulty: 2 },
+            { character: "湿", pinyin: "shī", unit: 2, difficulty: 1 },
+            { character: "荒", pinyin: "huāng", unit: 2, difficulty: 2 },
+            { character: "笛", pinyin: "dí", unit: 2, difficulty: 2 },
+            { character: "罚", pinyin: "fá", unit: 2, difficulty: 2 },
+            { character: "假", pinyin: "jiǎ", unit: 2, difficulty: 3 },
+            { character: "臂", pinyin: "bì", unit: 2, difficulty: 2 },
+            
+            // 第三单元
+            { character: "诵", pinyin: "sòng", unit: 3, difficulty: 2 },
+            { character: "例", pinyin: "lì", unit: 3, difficulty: 1 },
+            { character: "糊", pinyin: "hú", unit: 3, difficulty: 2 },
+            { character: "戒", pinyin: "jiè", unit: 3, difficulty: 2 },
+            { character: "厉", pinyin: "lì", unit: 3, difficulty: 2 },
+            { character: "详", pinyin: "xiáng", unit: 3, difficulty: 2 },
+            { character: "挨", pinyin: "āi", unit: 3, difficulty: 3 },
+            
+            // 后续单元生字
+            { character: "松", pinyin: "sōng", unit: 4, difficulty: 1 },
+            { character: "兰", pinyin: "lán", unit: 4, difficulty: 1 },
+            { character: "均", pinyin: "jūn", unit: 4, difficulty: 2 },
+            { character: "资", pinyin: "zī", unit: 4, difficulty: 2 },
+            { character: "欧", pinyin: "ōu", unit: 4, difficulty: 2 },
+            { character: "洲", pinyin: "zhōu", unit: 4, difficulty: 1 },
+            { character: "授", pinyin: "shòu", unit: 4, difficulty: 2 },
+            { character: "项", pinyin: "xiàng", unit: 4, difficulty: 1 },
+            { character: "验", pinyin: "yàn", unit: 4, difficulty: 2 },
+            { character: "构", pinyin: "gòu", unit: 4, difficulty: 2 },
+            
+            // 更多生字
+            { character: "耐", pinyin: "nài", unit: 5, difficulty: 2 },
+            { character: "励", pinyin: "lì", unit: 5, difficulty: 2 },
+            { character: "棒", pinyin: "bàng", unit: 5, difficulty: 1 },
+            { character: "血", pinyin: "xuè", unit: 5, difficulty: 3 },
+            { character: "硝", pinyin: "xiāo", unit: 5, difficulty: 3 },
+            { character: "危", pinyin: "wēi", unit: 5, difficulty: 1 },
+            { character: "险", pinyin: "xiǎn", unit: 5, difficulty: 1 },
+            { character: "势", pinyin: "shì", unit: 5, difficulty: 2 },
+            { character: "瓦", pinyin: "wǎ", unit: 5, difficulty: 1 },
+            { character: "常", pinyin: "cháng", unit: 5, difficulty: 1 },
+            
+            { character: "担", pinyin: "dān", unit: 6, difficulty: 1 },
+            { character: "迅", pinyin: "xùn", unit: 6, difficulty: 2 },
+            { character: "速", pinyin: "sù", unit: 6, difficulty: 1 },
+            { character: "夺", pinyin: "duó", unit: 6, difficulty: 2 },
+            { character: "秒", pinyin: "miǎo", unit: 6, difficulty: 1 },
+            { character: "瓷", pinyin: "cí", unit: 6, difficulty: 2 },
+            { character: "赵", pinyin: "zhào", unit: 6, difficulty: 2 },
+            { character: "抗", pinyin: "kàng", unit: 6, difficulty: 2 },
+            { character: "束", pinyin: "shù", unit: 6, difficulty: 1 },
+            { character: "钍", pinyin: "tǔ", unit: 6, difficulty: 3 },
+            
+            { character: "还", pinyin: "hái", unit: 7, difficulty: 3 },
+            { character: "顿", pinyin: "dùn", unit: 7, difficulty: 2 },
+            { character: "灶", pinyin: "zào", unit: 7, difficulty: 2 },
+            { character: "沾", pinyin: "zhān", unit: 7, difficulty: 2 },
+            { character: "禁", pinyin: "jìn", unit: 7, difficulty: 3 },
+            { character: "锅", pinyin: "guō", unit: 7, difficulty: 2 },
+            { character: "侦", pinyin: "zhēn", unit: 7, difficulty: 3 },
+            { character: "睁", pinyin: "zhēng", unit: 7, difficulty: 2 },
+            { character: "眨", pinyin: "zhǎ", unit: 7, difficulty: 2 },
+            { character: "瞪", pinyin: "dèng", unit: 7, difficulty: 2 },
+            
+            { character: "瞅", pinyin: "chǒu", unit: 8, difficulty: 3 },
+            { character: "怒", pinyin: "nù", unit: 8, difficulty: 1 },
+            { character: "眶", pinyin: "kuàng", unit: 8, difficulty: 2 },
+            { character: "呆", pinyin: "dāi", unit: 8, difficulty: 1 },
+            { character: "瞎", pinyin: "xiā", unit: 8, difficulty: 2 }
+        ];
+
+        // 游戏状态变量
+        const gameState = {
+            score: 0,
+            matches: 0,
+            attempts: 0,
+            startTime: null,
+            elapsedTime: 0,
+            timerInterval: null,
+            selectedBubbles: [],
+            matchedPairs: [],
+            currentGameCharacters: [],
+            totalPairs: 6, // 默认简单模式
+            gameActive: false,
+            difficulty: "easy", // easy, medium, hard
+            soundEnabled: true
+        };
+
+        // DOM元素
+        const gameBoard = document.getElementById('game-board');
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const matchesElement = document.getElementById('matches');
+        const totalPairsElement = document.getElementById('total-pairs');
+        const attemptsElement = document.getElementById('attempts');
+        const hintBtn = document.getElementById('hint-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const continueBtn = document.getElementById('continue-btn');
+        const easyBtn = document.getElementById('easy-btn');
+        const mediumBtn = document.getElementById('medium-btn');
+        const hardBtn = document.getElementById('hard-btn');
+        const message = document.getElementById('message');
+        const messageTitle = document.getElementById('message-title');
+        const messageText = document.getElementById('message-text');
+        const finalTimeElement = document.getElementById('final-time');
+        const finalScoreElement = document.getElementById('final-score');
+        const finalAttemptsElement = document.getElementById('final-attempts');
+        const performanceComment = document.getElementById('performance-comment');
+        const continueChallengeBtn = document.getElementById('continue-challenge-btn');
+        const soundToggle = document.getElementById('sound-toggle');
+
+        // 难度配置
+        const difficultyConfig = {
+            easy: { pairs: 6, timeBonus: 1, scoreMultiplier: 1 },
+            medium: { pairs: 9, timeBonus: 2, scoreMultiplier: 1.2 },
+            hard: { pairs: 12, timeBonus: 3, scoreMultiplier: 1.5 }
+        };
+
+        // 初始化游戏
+        function initGame() {
+            // 重置游戏状态
+            gameState.score = 0;
+            gameState.matches = 0;
+            gameState.attempts = 0;
+            gameState.elapsedTime = 0;
+            gameState.selectedBubbles = [];
+            gameState.matchedPairs = [];
+            gameState.gameActive = true;
+            
+            // 根据难度设置总对数
+            gameState.totalPairs = difficultyConfig[gameState.difficulty].pairs;
+            
+            // 更新显示
+            scoreElement.textContent = gameState.score;
+            matchesElement.textContent = gameState.matches;
+            attemptsElement.textContent = gameState.attempts;
+            totalPairsElement.textContent = gameState.totalPairs;
+            timerElement.textContent = "00:00";
+            
+            // 清空游戏板并显示加载状态
+            gameBoard.innerHTML = '<div class="loading">游戏加载中<span class="loading-dots"></span></div>';
+            
+            // 短暂延迟后创建游戏内容（模拟加载）
+            setTimeout(() => {
+                // 选择随机的生字
+                selectRandomCharacters();
+                
+                // 创建游戏泡泡
+                createGameBubbles();
+                
+                // 开始计时
+                startTimer();
+                
+                // 隐藏消息
+                message.style.display = 'none';
+            }, 800);
+        }
+        
+        // 选择随机的生字（考虑难度）
+        function selectRandomCharacters() {
+            // 根据难度筛选生字
+            let filteredChars;
+            if (gameState.difficulty === "easy") {
+                // 简单模式：只使用难度1和2的生字
+                filteredChars = chineseCharacters.filter(char => char.difficulty <= 2);
+            } else if (gameState.difficulty === "medium") {
+                // 中等模式：使用所有生字
+                filteredChars = [...chineseCharacters];
+            } else {
+                // 困难模式：更多难度3的生字
+                filteredChars = chineseCharacters.filter(char => char.difficulty >= 2);
+            }
+            
+            // 随机打乱
+            const shuffled = shuffleArray([...filteredChars]);
+            
+            // 选择指定数量的生字
+            gameState.currentGameCharacters = shuffled.slice(0, gameState.totalPairs);
+        }
+        
+        // 创建游戏泡泡
+        function createGameBubbles() {
+            // 清空游戏板
+            gameBoard.innerHTML = '';
+            
+            // 计算网格布局
+            const totalBubbles = gameState.totalPairs * 2;
+            const columns = Math.min(6, Math.ceil(Math.sqrt(totalBubbles * 2)));
+            const rows = Math.ceil(totalBubbles / columns);
+            
+            // 更新网格布局
+            gameBoard.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+            gameBoard.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+            
+            // 创建生字泡泡和拼音泡泡
+            let bubbles = [];
+            
+            // 添加生字泡泡
+            gameState.currentGameCharacters.forEach(char => {
+                bubbles.push({
+                    type: 'character',
+                    content: char.character,
+                    matchId: char.pinyin,
+                    id: char.character + '_char_' + Date.now() + Math.random(),
+                    difficulty: char.difficulty
+                });
+            });
+            
+            // 添加拼音泡泡
+            gameState.currentGameCharacters.forEach(char => {
+                bubbles.push({
+                    type: 'pinyin',
+                    content: char.pinyin,
+                    matchId: char.character,
+                    id: char.pinyin + '_pinyin_' + Date.now() + Math.random(),
+                    difficulty: char.difficulty
+                });
+            });
+            
+            // 随机排序泡泡
+            bubbles = shuffleArray(bubbles);
+            
+            // 创建泡泡DOM元素
+            bubbles.forEach((bubble, index) => {
+                const bubbleElement = document.createElement('div');
+                const colorClass = `color${(index % 8) + 1}`;
+                bubbleElement.className = `bubble ${colorClass}`;
+                bubbleElement.dataset.type = bubble.type;
+                bubbleElement.dataset.content = bubble.content;
+                bubbleElement.dataset.matchId = bubble.matchId;
+                bubbleElement.dataset.id = bubble.id;
+                bubbleElement.dataset.difficulty = bubble.difficulty;
+                
+                // 添加内容
+                if (bubble.type === 'character') {
+                    bubbleElement.innerHTML = `<div class="character">${bubble.content}</div>`;
+                    // 为较难的字添加小提示
+                    if (bubble.difficulty >= 3) {
+                        bubbleElement.title = "这个字有点难哦，仔细想想它的拼音！";
+                    }
+                } else {
+                    bubbleElement.innerHTML = `<div class="pinyin">${bubble.content}</div>`;
+                }
+                
+                // 添加点击事件
+                bubbleElement.addEventListener('click', () => handleBubbleClick(bubbleElement));
+                
+                // 添加到游戏板
+                gameBoard.appendChild(bubbleElement);
+            });
+            
+            // 添加入场动画
+            const allBubbles = document.querySelectorAll('.bubble');
+            allBubbles.forEach((bubble, i) => {
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'scale(0.5)';
+                
+                setTimeout(() => {
+                    bubble.style.transition = 'opacity 0.5s, transform 0.5s';
+                    bubble.style.opacity = '1';
+                    bubble.style.transform = 'scale(1)';
+                }, i * 50);
+            });
+        }
+        
+        // 处理泡泡点击
+        function handleBubbleClick(bubble) {
+            // 如果游戏未激活或泡泡已匹配，则忽略点击
+            if (!gameState.gameActive || bubble.classList.contains('matched')) return;
+            
+            // 如果泡泡已被选中，则取消选择
+            if (bubble.classList.contains('selected')) {
+                bubble.classList.remove('selected');
+                gameState.selectedBubbles = gameState.selectedBubbles.filter(b => b !== bubble);
+                return;
+            }
+            
+            // 如果已选中两个泡泡，则先清除选择
+            if (gameState.selectedBubbles.length >= 2) {
+                gameState.selectedBubbles.forEach(b => b.classList.remove('selected'));
+                gameState.selectedBubbles = [];
+            }
+            
+            // 选中泡泡
+            bubble.classList.add('selected');
+            gameState.selectedBubbles.push(bubble);
+            
+            // 如果选中了两个泡泡，检查是否匹配
+            if (gameState.selectedBubbles.length === 2) {
+                gameState.attempts++;
+                attemptsElement.textContent = gameState.attempts;
+                
+                // 延迟检查，让玩家能看到第二个泡泡被选中
+                setTimeout(checkMatch, 300);
+            }
+        }
+        
+        // 检查是否匹配
+        function checkMatch() {
+            const bubble1 = gameState.selectedBubbles[0];
+            const bubble2 = gameState.selectedBubbles[1];
+            
+            const type1 = bubble1.dataset.type;
+            const type2 = bubble2.dataset.type;
+            
+            // 检查是否是不同类型（一个生字，一个拼音）
+            if (type1 !== type2) {
+                const charBubble = type1 === 'character' ? bubble1 : bubble2;
+                const pinyinBubble = type1 === 'pinyin' ? bubble1 : bubble2;
+                
+                // 检查是否匹配
+                if (charBubble.dataset.content === pinyinBubble.dataset.matchId && 
+                    pinyinBubble.dataset.content === charBubble.dataset.matchId) {
+                    // 匹配成功
+                    matchSuccess(charBubble, pinyinBubble);
+                } else {
+                    // 匹配失败
+                    matchFailed(bubble1, bubble2);
+                }
+            } else {
+                // 相同类型，匹配失败
+                matchFailed(bubble1, bubble2);
+            }
+        }
+        
+        // 匹配成功
+        function matchSuccess(bubble1, bubble2) {
+            // 根据难度计算得分
+            const baseScore = 10;
+            const difficultyMultiplier = difficultyConfig[gameState.difficulty].scoreMultiplier;
+            const scoreEarned = Math.round(baseScore * difficultyMultiplier);
+            
+            // 增加分数和匹配数
+            gameState.score += scoreEarned;
+            gameState.matches++;
+            
+            // 更新显示
+            scoreElement.textContent = gameState.score;
+            matchesElement.textContent = gameState.matches;
+            
+            // 标记泡泡为已匹配
+            bubble1.classList.add('matched');
+            bubble2.classList.add('matched');
+            
+            // 添加匹配成功特效
+            const successMark = document.createElement('div');
+            successMark.className = 'wrong-mark';
+            successMark.innerHTML = '<i class="fas fa-check" style="color:#2ecc71;"></i>';
+            successMark.style.color = '#2ecc71';
+            bubble1.appendChild(successMark.cloneNode(true));
+            bubble2.appendChild(successMark.cloneNode(true));
+            
+            // 添加到已匹配列表
+            gameState.matchedPairs.push([bubble1.dataset.id, bubble2.dataset.id]);
+            
+            // 清除选择
+            gameState.selectedBubbles = [];
+            
+            // 检查游戏是否完成
+            if (gameState.matches === gameState.totalPairs) {
+                setTimeout(() => endGame(), 800);
+            }
+        }
+        
+        // 匹配失败
+        function matchFailed(bubble1, bubble2) {
+            // 根据难度扣分
+            const basePenalty = 2;
+            const difficultyMultiplier = difficultyConfig[gameState.difficulty].scoreMultiplier;
+            const penalty = Math.round(basePenalty * difficultyMultiplier);
+            
+            // 扣分
+            gameState.score = Math.max(0, gameState.score - penalty);
+            scoreElement.textContent = gameState.score;
+            
+            // 显示红色叉叉
+            const wrongMark = document.createElement('div');
+            wrongMark.className = 'wrong-mark';
+            wrongMark.innerHTML = '<i class="fas fa-times"></i>';
+            
+            // 添加到两个泡泡上
+            bubble1.appendChild(wrongMark.cloneNode(true));
+            bubble2.appendChild(wrongMark.cloneNode(true));
+            
+            // 添加错误动画
+            bubble1.classList.add('wrong');
+            bubble2.classList.add('wrong');
+            
+            // 延迟后清除选择和错误标记
+            setTimeout(() => {
+                bubble1.classList.remove('selected', 'wrong');
+                bubble2.classList.remove('selected', 'wrong');
+                
+                // 移除叉叉
+                const marks = document.querySelectorAll('.wrong-mark');
+                marks.forEach(mark => mark.remove());
+                
+                gameState.selectedBubbles = [];
+            }, 1000);
+        }
+        
+        // 开始计时
+        function startTimer() {
+            gameState.startTime = Date.now();
+            
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            
+            gameState.timerInterval = setInterval(() => {
+                if (!gameState.gameActive) return;
+                
+                gameState.elapsedTime = Math.floor((Date.now() - gameState.startTime) / 1000);
+                
+                // 格式化时间显示
+                const minutes = Math.floor(gameState.elapsedTime / 60);
+                const seconds = gameState.elapsedTime % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+        
+        // 结束游戏
+        function endGame() {
+            gameState.gameActive = false;
+            clearInterval(gameState.timerInterval);
+            
+            // 计算时间奖励
+            const timeBonus = Math.max(0, 300 - gameState.elapsedTime) * difficultyConfig[gameState.difficulty].timeBonus;
+            gameState.score += timeBonus;
+            
+            // 生成表现评语
+            const accuracy = gameState.attempts > 0 ? (gameState.matches / gameState.attempts) : 0;
+            let comment = "";
+            
+            if (accuracy >= 0.8 && gameState.elapsedTime < 120) {
+                comment = "表现非常出色！你是生字小达人！";
+            } else if (accuracy >= 0.6) {
+                comment = "做得很好！继续努力，你会更棒的！";
+            } else if (accuracy >= 0.4) {
+                comment = "不错哦！多练习几次会更好！";
+            } else {
+                comment = "继续加油！记得多复习这些生字哦！";
+            }
+            
+            // 显示消息
+            messageTitle.textContent = "恭喜挑战成功!";
+            messageText.textContent = `你成功完成了${gameState.difficulty === 'easy' ? '简单' : gameState.difficulty === 'medium' ? '中等' : '困难'}难度的挑战！`;
+            finalTimeElement.textContent = timerElement.textContent;
+            finalScoreElement.textContent = gameState.score;
+            finalAttemptsElement.textContent = gameState.attempts;
+            performanceComment.textContent = comment;
+            message.style.display = 'block';
+        }
+        
+        // 提示功能
+        function showHint() {
+            if (!gameState.gameActive) return;
+            
+            // 找到一对未匹配的泡泡
+            let hintBubbles = [];
+            
+            const allBubbles = document.querySelectorAll('.bubble:not(.matched)');
+            
+            for (let i = 0; i < allBubbles.length; i++) {
+                const bubble1 = allBubbles[i];
+                
+                for (let j = i + 1; j < allBubbles.length; j++) {
+                    const bubble2 = allBubbles[j];
+                    
+                    if (bubble1.dataset.type !== bubble2.dataset.type) {
+                        const charBubble = bubble1.dataset.type === 'character' ? bubble1 : bubble2;
+                        const pinyinBubble = bubble1.dataset.type === 'pinyin' ? bubble1 : bubble2;
+                        
+                        if (charBubble.dataset.content === pinyinBubble.dataset.matchId && 
+                            pinyinBubble.dataset.content === charBubble.dataset.matchId) {
+                            hintBubbles = [bubble1, bubble2];
+                            break;
+                        }
+                    }
+                }
+                
+                if (hintBubbles.length > 0) break;
+            }
+            
+            // 如果有可提示的泡泡，闪烁显示
+            if (hintBubbles.length === 2) {
+                // 扣分
+                gameState.score = Math.max(0, gameState.score - 5);
+                scoreElement.textContent = gameState.score;
+                
+                // 闪烁提示
+                hintBubbles.forEach(bubble => {
+                    const originalBoxShadow = bubble.style.boxShadow;
+                    
+                    // 添加闪烁的金色边框
+                    let flashCount = 0;
+                    const flashInterval = setInterval(() => {
+                        if (flashCount % 2 === 0) {
+                            bubble.style.boxShadow = 
+                                'inset 0 -10px 15px rgba(0,0,0,0.1), inset 0 10px 15px rgba(255,255,255,0.7), 0 0 0 6px gold, 0 20px 30px rgba(0,0,0,0.25)';
+                        } else {
+                            bubble.style.boxShadow = originalBoxShadow;
+                        }
+                        
+                        flashCount++;
+                        if (flashCount >= 6) {
+                            clearInterval(flashInterval);
+                            if (!bubble.classList.contains('matched')) {
+                                bubble.style.boxShadow = originalBoxShadow;
+                            }
+                        }
+                    }, 300);
+                });
+            }
+        }
+        
+        // 切换难度
+        function setDifficulty(difficulty) {
+            gameState.difficulty = difficulty;
+            
+            // 更新按钮状态
+            easyBtn.classList.remove('active');
+            mediumBtn.classList.remove('active');
+            hardBtn.classList.remove('active');
+            
+            if (difficulty === 'easy') {
+                easyBtn.classList.add('active');
+            } else if (difficulty === 'medium') {
+                mediumBtn.classList.add('active');
+            } else {
+                hardBtn.classList.add('active');
+            }
+            
+            // 更新显示的总对数
+            totalPairsElement.textContent = difficultyConfig[difficulty].pairs;
+            
+            // 重新开始游戏
+            initGame();
+        }
+        
+        // 工具函数：洗牌数组
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+        
+        // 事件监听
+        hintBtn.addEventListener('click', showHint);
+        restartBtn.addEventListener('click', initGame);
+        continueBtn.addEventListener('click', initGame);
+        continueChallengeBtn.addEventListener('click', () => {
+            message.style.display = 'none';
+            initGame();
+        });
+        
+        easyBtn.addEventListener('click', () => setDifficulty('easy'));
+        mediumBtn.addEventListener('click', () => setDifficulty('medium'));
+        hardBtn.addEventListener('click', () => setDifficulty('hard'));
+        
+        soundToggle.addEventListener('click', () => {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            soundToggle.classList.toggle('active', gameState.soundEnabled);
+        });
+        
+        // 初始加载
+        window.addEventListener('DOMContentLoaded', () => {
+            // 设置默认难度
+            setDifficulty('easy');
+            
+            // 初始化游戏
+            setTimeout(initGame, 500);
+        });
+    </script>
+</body>
+</html>
